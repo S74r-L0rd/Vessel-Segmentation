@@ -14,12 +14,11 @@ class MultiHeadOptions(TrainOptions):
       - headB_modalities: label folders for head B
       - headC_modalities: optional label folders for head C
     """
-
-    """
     def initialize(self, parser):
         # This pulls in BaseOptions + training-specific options (batch_size, lr, num_epochs, ...)
         parser = TrainOptions.initialize(self, parser)
 
+        # INPUT MODALITIES (3 OCTA PROJECTIONS)
         parser.add_argument(
             '--input_modalities',
             type=list,
@@ -27,6 +26,7 @@ class MultiHeadOptions(TrainOptions):
             help='folder names of input image modalities, relative to dataroot'
         )
 
+        # HEAD A: Large vessel, capillary, FAZ
         parser.add_argument(
             '--headA_modalities',
             type=list,
@@ -34,6 +34,7 @@ class MultiHeadOptions(TrainOptions):
             help='label folder names used to build a multi class map for head A'
         )
 
+        # HEAD B: Artery vs vein
         parser.add_argument(
             '--headB_modalities',
             type=list,
@@ -41,6 +42,7 @@ class MultiHeadOptions(TrainOptions):
             help='label folder names used to build a multi class map for head B'
         )
 
+        # HEAD C: optional retinal layers or other structures (currently off)
         parser.add_argument(
             '--headC_modalities',
             type=list,
@@ -55,10 +57,10 @@ class MultiHeadOptions(TrainOptions):
         )
 
         return parser
-    """
 
     """
     initializer for ROSE pretraining
+    """
     """
     def initialize(self, parser):
         parser = TrainOptions.initialize(self, parser)
@@ -84,4 +86,4 @@ class MultiHeadOptions(TrainOptions):
         parser.add_argument('--use_headC', action='store_true')
 
         return parser
-    
+    """

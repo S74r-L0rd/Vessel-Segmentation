@@ -15,6 +15,7 @@ class BaseOptions():
     """
     initializer for ROSE pretraining
     """
+    """
     def initialize(self, parser):
         # POINT TO ROSE PRETRAIN FOLDER
         parser.add_argument('--dataroot', default="C:/Users/aakas/OneDrive/Documents/UWA/Maters of IT/4. McCusker Internship/Models/Vincent's_model/TrainData/ROSE1_pretrain/OCTA_DATA",
@@ -55,17 +56,15 @@ class BaseOptions():
         parser.add_argument(
             '--modality_filename', 
             type=list, 
-            default=['OCTA(OPL_BM)','OCTA(FULL)','OCTA(ILM_OPL)', 'GT_Vein'],
-                    #  'GT_Artery', 'GT_Capillary', 'GT_Vein', 'GT_LargeVessel','GT_FAZ'], 
-            help='dataset filename, last name is label filename')
-        parser.add_argument('--data_size', type=list, default=[304,304], help='input data size separated with comma')
+            default=['OCTA(OPL_BM)','OCTA(FULL)','OCTA(ILM_OPL)','GT_Vein','GT_Artery','GT_Capillary','GT_Vein','GT_LargeVessel','GT_FAZ'], 
+            help='OCTA modalities and label folders; last ones are labels')
+        parser.add_argument('--data_size', type=list, default=[304,304], help='input data size [H, W] separated with comma')
         parser.add_argument('--in_channels', type=int, default=3, help='input channels')
         parser.add_argument('--channels', type=int, default=128, help='channels')
         parser.add_argument('--saveroot', default='logs', help='path to save results')
         parser.add_argument('--n_classes', type=int, default=2, help='Artery, Vein, Capillary, Vessel, FAZ')
         self.initialized = True
         return parser
-    """
 
     def gather_options(self):
         """Initialize our parser with basic options(only once)."""
@@ -102,6 +101,3 @@ class BaseOptions():
         self.print_options(opt)
         self.opt = opt
         return self.opt
-
-
-
