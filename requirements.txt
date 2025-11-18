@@ -1,0 +1,18 @@
+torch
+torchvision
+torchaudio
+
+numpy
+opencv-python
+matplotlib
+natsort
+scikit-image
+pillow
+scipy
+tqdm
+prefetch_generator
+torchsummary
+scikit-learn
+
+# optional but recommended for stability
+psutil

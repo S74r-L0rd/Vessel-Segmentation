@@ -1,0 +1,15 @@
+__pycache__/
+venv/
+
+#  Trained model weights
+*.pth
+
+#  Training logs & outputs
+logs/
+
+#  Debugging & interruptions
+INTERRUPTED.pth
+INTERRUPTED_MULTIHEAD.pth
+
+.vscode/
+.idea/
