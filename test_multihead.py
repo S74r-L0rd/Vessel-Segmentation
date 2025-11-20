@@ -365,8 +365,11 @@ if __name__ == '__main__':
         num_classes_head_b=num_classes_head_b,
         num_classes_head_c=num_classes_head_c,
     )
-    net.load_state_dict(torch.load(best_model_path, map_location=device))
+    
+    # Wrap FIRST, then load, because the checkpoint was saved from DataParallel
     net = torch.nn.DataParallel(net).to(device=device)
+    state_dict = torch.load(best_model_path, map_location=device)
+    net.load_state_dict(state_dict)
 
     try:
         test_net(net=net, device=device, opt=opt)

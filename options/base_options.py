@@ -50,9 +50,9 @@ class BaseOptions():
         '''Define the common options that are used in both training and test.'''
         parser.add_argument('--dataroot', default="C:/Users/aakas/OneDrive/Documents/UWA/Maters of IT/4. McCusker Internship/Models/Vincent's_model/TrainData/OCTA_3mm/OCTA_DATA", help='path to data')
         parser.add_argument('--gpu_ids', type=str, default='0', help='gpu ids')
-        parser.add_argument('--train_ids',type=list,default=[0,150],help='train id number')
-        parser.add_argument('--val_ids',type=list,default=[151,200],help='val id number')
-        parser.add_argument('--test_ids',type=list,default=[481,500],help='test id number')
+        parser.add_argument('--train_ids',type=list,default=[0,140],help='train id number')
+        parser.add_argument('--val_ids',type=list,default=[141,150],help='val id number')
+        parser.add_argument('--test_ids',type=list,default=[151,200],help='test id number')
         parser.add_argument(
             '--modality_filename', 
             type=list, 
