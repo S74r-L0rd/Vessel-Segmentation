@@ -18,8 +18,9 @@ class BaseOptions():
     """
     def initialize(self, parser):
         # POINT TO ROSE PRETRAIN FOLDER
-        parser.add_argument('--dataroot', default="C:/Users/aakas/OneDrive/Documents/UWA/Maters of IT/4. McCusker Internship/Models/Vincent's_model/TrainData/ROSE1_pretrain/OCTA_DATA",
-                            help='path to ROSE-1 fake OCTA_DATA')
+        # parser.add_argument('--dataroot', default="C:/Users/aakas/OneDrive/Documents/UWA/Maters of IT/4. McCusker Internship/Models/Vincent's_model/TrainData/ROSE1_pretrain/OCTA_DATA", help='path to ROSE-1 fake OCTA_DATA')
+
+        parser.add_argument('--dataroot', default="C:/Users/danuta.sampson.LEIDOMAIN/Documents/Segmentation/TrainData/ROSE1_pretrain/OCTA_DATA", help='path to ROSE-1 fake OCTA_DATA')
         
         parser.add_argument('--gpu_ids', type=str, default='0', help='gpu ids')
 

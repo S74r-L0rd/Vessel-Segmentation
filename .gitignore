@@ -8,6 +8,7 @@ venv/
 logs/
 logs_pretrained/
 logs_scratch/
+logs_rose_from_octa/
 
 #  Debugging & interruptions
 INTERRUPTED.pth
