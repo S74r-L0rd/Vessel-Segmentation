@@ -6,6 +6,8 @@ venv/
 
 #  Training logs & outputs
 logs/
+logs_pretrained/
+logs_scratch/
 
 #  Debugging & interruptions
 INTERRUPTED.pth

@@ -132,9 +132,25 @@ class MultiHeadCubeDataset(Dataset):
         label_c = self._build_multiclass_label(self.headC_modalities, name)
 
         data_tensor = torch.from_numpy(data.copy())
-        label_a_tensor = torch.from_numpy(label_a.copy()) if label_a is not None else None
-        label_b_tensor = torch.from_numpy(label_b.copy()) if label_b is not None else None
-        label_c_tensor = torch.from_numpy(label_c.copy()) if label_c is not None else None
+        
+        # Head A: real label if available
+        if label_a is not None:
+            label_a_tensor = torch.from_numpy(label_a.copy())
+        else:
+            # empty tensor when no modalities (just in case)
+            label_a_tensor = torch.empty(0, dtype=torch.long)
+
+        # Head B: empty tensor if unused
+        if label_b is not None:
+            label_b_tensor = torch.from_numpy(label_b.copy())
+        else:
+            label_b_tensor = torch.empty(0, dtype=torch.long)
+
+        # Head C: empty tensor because headC_modalities is [] in your config
+        if label_c is not None:
+            label_c_tensor = torch.from_numpy(label_c.copy())
+        else:
+            label_c_tensor = torch.empty(0, dtype=torch.long)
 
         """########################### Only for ROSE-1 Pre-training ###########################"""
         """
