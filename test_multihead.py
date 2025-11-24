@@ -182,6 +182,20 @@ def visualize_and_save(mask: np.ndarray, save_path: str, class_names: List[str])
     plt.savefig(save_path, bbox_inches='tight')
     plt.close()
 
+def make_class_names_from_modalities(modalities, background_name="background"):
+    """
+    Build human-readable class names from GT modality folder names.
+    """
+    names = [background_name]
+    for m in modalities:
+        base = m
+        if base.startswith("GT_"):
+            base = base[3:]
+        base = base.replace("(", "").replace(")", "")
+        base = base.replace("_", " ")
+        base = base.strip().lower()
+        names.append(base)
+    return names
 
 def test_net(net, device, opt):
     test_dataset = MultiHeadCubeDataset(
@@ -219,10 +233,11 @@ def test_net(net, device, opt):
                 pred_a = out_a.argmax(dim=1)  # [1,H,W]
                 mask_a = pred_a[0].cpu().numpy()
                 np.save(os.path.join(save_root, f'{name[0]}_headA.npy'), mask_a)
+                class_names_a = make_class_names_from_modalities(opt.headA_modalities, background_name="background")
                 visualize_and_save(
                     mask_a,
                     os.path.join(save_root, f'{name[0]}_headA.png'),
-                    class_names=[f'class_{i}' for i in range(num_classes_a)]
+                    class_names = class_names_a
                 )
                 if label_a is not None:
                     gt_a = label_a.to(device=device, dtype=torch.long)
@@ -254,10 +269,11 @@ def test_net(net, device, opt):
                 pred_b = out_b.argmax(dim=1)
                 mask_b = pred_b[0].cpu().numpy()
                 np.save(os.path.join(save_root, f'{name[0]}_headB.npy'), mask_b)
+                class_names_b = make_class_names_from_modalities(opt.headB_modalities, background_name="background")
                 visualize_and_save(
                     mask_b,
                     os.path.join(save_root, f'{name[0]}_headB.png'),
-                    class_names=[f'class_{i}' for i in range(num_classes_b)]
+                    class_names = class_names_b
                 )
                 if label_b is not None:
                     gt_b = label_b.to(device=device, dtype=torch.long)
@@ -288,10 +304,11 @@ def test_net(net, device, opt):
                 pred_c = out_c.argmax(dim=1)
                 mask_c = pred_c[0].cpu().numpy()
                 np.save(os.path.join(save_root, f'{name[0]}_headC.npy'), mask_c)
+                class_names_c = make_class_names_from_modalities(opt.headC_modalities, background_name="background")
                 visualize_and_save(
                     mask_c,
                     os.path.join(save_root, f'{name[0]}_headC.png'),
-                    class_names=[f'class_{i}' for i in range(num_classes_c)]
+                    class_names = class_names_c
                 )
                 if label_c is not None:
                     gt_c = label_c.to(device=device, dtype=torch.long)
