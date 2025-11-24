@@ -9,6 +9,7 @@ logs/
 logs_pretrained/
 logs_scratch/
 logs_rose_from_octa/
+logs_perstructure/
 
 #  Debugging & interruptions
 INTERRUPTED.pth
