@@ -48,7 +48,7 @@ class BaseOptions():
     """
     def initialize(self, parser):
         '''Define the common options that are used in both training and test.'''
-        parser.add_argument('--dataroot', default="C:/Users/aakas/OneDrive/Documents/UWA/Maters of IT/4. McCusker Internship/Models/Vincent's_model/TrainData/OCTA_3mm/OCTA_DATA", help='path to data')
+        parser.add_argument('--dataroot', default="C:/Users/danuta.sampson.LEIDOMAIN/Documents/Segmentation/TrainData/OCTA_3mm/OCTA_DATA", help='path to data')
         parser.add_argument('--gpu_ids', type=str, default='0', help='gpu ids')
         parser.add_argument('--train_ids',type=list,default=[0,140],help='train id number')
         parser.add_argument('--val_ids',type=list,default=[141,150],help='val id number')
