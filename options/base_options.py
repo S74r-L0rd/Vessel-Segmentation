@@ -51,9 +51,10 @@ class BaseOptions():
         '''Define the common options that are used in both training and test.'''
         parser.add_argument('--dataroot', default='Vessel-Segmentation/testing_images', help='path to data')
         parser.add_argument('--gpu_ids', type=str, default='0', help='gpu ids')
-        parser.add_argument('--train_ids',type=list,default=[0,35],help='train id number')
-        parser.add_argument('--val_ids',type=list,default=[35,42],help='val id number')
-        parser.add_argument('--test_ids',type=list,default=[42,50],help='test id number')
+        # number of training, testing, and validating images
+        parser.add_argument('--train_ids',type=list,default=[0,1],help='train id number')
+        parser.add_argument('--val_ids',type=list,default=[1,2],help='val id number')
+        parser.add_argument('--test_ids',type=list,default=[2,3],help='test id number')
         parser.add_argument(
             '--modality_filename', 
             type=list, 
