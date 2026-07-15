@@ -49,7 +49,7 @@ PARAM_GRID = {
 # These are the configurations that can be part of the initial DE population
 PARAM_CONFIG = {
     'activation': {'type': 'choice', 'options': ['ReLU', 'LeakyReLU', 'PReLU']},
-    'base_channels': {'type': 'choice', 'options': [32, 64, 128]},
+    'base_channels': {'type': 'choice', 'options': [32, 64, 128, 256]},
     # 'num_layers': {'type': 'choice', 'options': [3, 4, 5]},
     'lr': {'type': 'range', 'min': 1e-4, 'max': 1e-2}
 }
