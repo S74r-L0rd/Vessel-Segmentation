@@ -206,7 +206,7 @@ def print_summary(results, best):
 
     print("\n=== Best U-Net Architecture Discovered ===")
     p = decode_unet_theta(best['best_theta'])
-    print(f"  Activation Function : {p['act_name']}")
+    print(f"  Activation Function : {p['activation']}") 
     print(f"  Base Channel Size   : {p['base_channels']}")
     print(f"  Learning Rate       : {p['lr']:.6f}")
 
