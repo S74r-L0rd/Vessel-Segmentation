@@ -120,6 +120,9 @@ class AddArtifactLines:
     
 class CubeDataset(Dataset):
     def __init__(self, data_dir, data_id, data_size, modality, is_dataaug=True):
+        # debug line
+        print(f"Dataset looking for files in: {os.path.abspath(data_dir)}")
+
         self.is_dataaug = is_dataaug
         self.data_size = data_size
         self.modality = modality
