@@ -41,9 +41,9 @@ BOUNDS   = [(0.0, 1.0) for _ in range(DIM)]  # keep DE bounds normalized between
 
 # Step 1: DE Grid Search Parameters
 PARAM_GRID = {
-    'F':               [0.6],  # mutation factor  
-    'CR':              [0.7],  # crossover rate      
-    'population_size': [4],  # must be >= 4 to pick 3 distinct individuals
+    'F':               [0.6, 0.8],  # mutation factor  
+    'CR':              [0.5, 0.7],  # crossover rate      
+    'population_size': [10, 20],  # must be >= 4 to pick 3 distinct individuals
 }
 
 # These are the configurations that can be part of the initial DE population
