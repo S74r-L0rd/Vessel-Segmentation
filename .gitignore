@@ -19,3 +19,7 @@ INTERRUPTED_MULTIHEAD.pth
 .idea/
 
 testing_images/*
+
+.dockerignore
+Dockerfile
+vessel-segmentation.tar

@@ -2,7 +2,7 @@ torch
 torchvision
 torchaudio
 
-numpy
+numpy<2
 opencv-python
 matplotlib
 natsort

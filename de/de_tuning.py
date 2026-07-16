@@ -74,7 +74,6 @@ def decode_unet_theta(theta):
         elif config['type'] == 'range':
             params[key] = config['min'] + val * (config['max'] - config['min'])
 
-    # params only has ReLU at the moment, need to add more
     if params['activation'] == 'ReLU': 
         params['activation_obj'] = nn.ReLU
     elif params['activation'] == 'LeakyReLU': 
