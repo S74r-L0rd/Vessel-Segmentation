@@ -2,6 +2,7 @@ import torch
 import torch.nn as nn
 from prefetch_generator import BackgroundGenerator
 from torchmetrics.classification import MulticlassJaccardIndex
+import gc
 
 # progress bar
 from tqdm import tqdm
@@ -61,7 +62,7 @@ def train_and_validate(model, lr, train_loader, val_loader, num_epochs=3):
                 pred_prob = torch.sigmoid(pred).squeeze(1)
                 pred_class = (pred_prob > 0.5).long()
                 
-                val_miou_sum += miou_metric(pred_class, test_annotations)
+                val_miou_sum += miou_metric(pred_class, test_annotations).item()
                 val_batches += 1
 
         val_miou = val_miou_sum / val_batches if val_batches > 0 else 0.0
@@ -70,7 +71,8 @@ def train_and_validate(model, lr, train_loader, val_loader, num_epochs=3):
 
     # 5. Clean up Memory
     # This is CRITICAL for DE to avoid OOM errors across population members
-    del model, optimizer, scheduler
+    del model, optimizer, scheduler, miou_metric
+    gc.collect()
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
         
