@@ -67,3 +67,4 @@ Ideally, you want a big initial population to search as many configurations duri
     - Number of epochs
     - Max. iterations
 - I implemented a random seed because we want to explore as many different configurations as possible
+- You can test with a small number of images to figure out which configuration seems to be the best, and then pick out a few configurations to do a full training and testing to compare
