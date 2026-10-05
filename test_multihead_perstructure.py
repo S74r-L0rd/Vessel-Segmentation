@@ -10,6 +10,7 @@ import torch
 from torch.utils.data import Dataset, DataLoader
 from matplotlib import pyplot as plt
 from matplotlib.lines import Line2D
+import pandas as pd
 
 from models.multihead_unetpp_perstructure import MultiBinaryHeadUNetPP
 from options.perstructure_options import PerStructureOptions
@@ -197,20 +198,7 @@ def test_net(net, device, opt, head_names):
     save_root = os.path.join(opt.saveroot, 'test_perstructure')
     os.makedirs(save_root, exist_ok=True)
 
-    # metrics per head
-    metrics = {
-        head_name: {
-            'miou': 0.0,
-            'dice': 0.0,
-            'prec': 0.0,
-            'rec': 0.0,
-            'f1': 0.0,
-            'auc': 0.0,
-            'count': 0,
-            'count_auc': 0,
-        }
-        for head_name in head_names
-    }
+    metrics = pd.DataFrame(columns=['image', 'head', 'miou', 'dice', 'prec', 'rec', 'f1', 'auc'])
 
     net.eval()
     with torch.no_grad():
@@ -228,13 +216,15 @@ def test_net(net, device, opt, head_names):
                 mask = pred[0].cpu().numpy()
 
                 # save mask
-                class_names = ['background', head_name]
-                np.save(os.path.join(save_root, f'{name[0]}_{head_name}.npy'), mask)
-                visualize_and_save(
-                    mask,
-                    os.path.join(save_root, f'{name[0]}_{head_name}.png'),
-                    class_names=class_names
-                )
+                # class_names = ['background', head_name]
+                # np.save(os.path.join(save_root, f'{name[0]}_{head_name}.npy'), mask)
+                # visualize_and_save(
+                #     mask,
+                #     os.path.join(save_root, f'{name[0]}_{head_name}.png'),
+                #     class_names=class_names
+                # )
+                #! Save binary mask only
+                cv2.imwrite(os.path.join(save_root, f'{name[0]}_{head_name}.png'), (mask == head_name) * 255)
 
                 # compute metrics
                 miou = utils.cal_miou(pred.cpu(), gt.cpu(), num_classes=num_classes)
@@ -244,44 +234,71 @@ def test_net(net, device, opt, head_names):
                     pred.cpu(), gt.cpu(), num_classes=num_classes
                 )
 
-                m = metrics[head_name]
-                m['miou'] += miou
-                m['dice'] += dice
-                m['prec'] += prec
-                m['rec'] += rec
-                m['f1'] += f1
-                m['count'] += 1
-
                 # AUC: treat foreground (class 1) vs background
                 probs = torch.softmax(out, dim=1)[:, 1]  # foreground prob
                 auc = utils.auc_score(probs.cpu(), (gt == 1).long().cpu())
-                if auc is not None:
-                    m['auc'] += auc
-                    m['count_auc'] += 1
+
+                metrics = metrics.append({
+                    'image': name[0],
+                    'head': head_name,
+                    'miou': miou,
+                    'dice': dice,
+                    'prec': prec,
+                    'rec': rec,
+                    'f1': f1,
+                    'auc': auc
+                }, ignore_index=True)
+
+            metrics_aggregated = metrics.groupby('head').aggregate({
+                'miou': ['mean', 'std'],
+                'dice': ['mean', 'std'],
+                'prec': ['mean', 'std'],
+                'rec': ['mean', 'std'],
+                'f1': ['mean', 'std'],
+                'auc': ['mean', 'std']
+            })
+
+            pd.to_csv(metrics, os.path.join(save_root, 'per_image_metrics.csv'), index=False)
+            pd.to_csv(metrics_aggregated, os.path.join(save_root, 'per_head_metrics.csv'), index=False)
+                # m['count'] += 1
+
+                # if auc is not None:
+                    # m['auc'] = auc
+                    # m['count_auc'] += 1
 
     # summarise per head
-    for head_name, m in metrics.items():
-        if m['count'] == 0:
-            logging.info(f'Head {head_name}: no ground truth available, metrics not computed.')
-            print(f'Head {head_name}: no ground truth available, metrics not computed.')
-            continue
+    # for image_name, head_metrics in metrics.items():
+        # if m['count'] == 0:
+        #     logging.info(f'Head {head_name}: no ground truth available, metrics not computed.')
+        #     print(f'Head {head_name}: no ground truth available, metrics not computed.')
+        #     continue
 
-        avg_miou = m['miou'] / m['count']
-        avg_dice = m['dice'] / m['count']
-        avg_prec = m['prec'] / m['count']
-        avg_rec = m['rec'] / m['count']
-        avg_f1 = m['f1'] / m['count']
-        if m['count_auc'] > 0:
-            avg_auc = m['auc'] / m['count_auc']
-        else:
-            avg_auc = None
+        # for head_name, head_stat in head_metrics.items():
+        #     miou += head_stat['miou']
+        #     dice += head_stat['dice']
+        #     prec += head_stat['prec']
+        #     rec += head_stat['rec']
+        #     f1 += head_stat['f1']
+        #     auc += head_stat['auc']
+        
+        # avg_miou = m['miou'] / m['count']
+        # avg_dice = m['dice'] / m['count']
+        # avg_prec = m['prec'] / m['count']
+        # avg_rec = m['rec'] / m['count']
+        # avg_f1 = m['f1'] / m['count']
 
-        msg = (f'Head {head_name} - mIoU={avg_miou:.4f}, Dice={avg_dice:.4f}, '
-               f'Precision={avg_prec:.4f}, Recall={avg_rec:.4f}, F1={avg_f1:.4f}')
-        if avg_auc is not None:
-            msg += f', AUC={avg_auc:.4f}'
-        logging.info(msg)
-        print(msg)
+        # if m['count_auc'] > 0:
+        #     avg_auc = m['auc'] / m['count_auc']
+        # else:
+        #     avg_auc = None
+
+
+        # msg = (f'Head {head_name} - mIoU={avg_miou:.4f}, Dice={avg_dice:.4f}, '
+        #        f'Precision={avg_prec:.4f}, Recall={avg_rec:.4f}, F1={avg_f1:.4f}')
+        # if avg_auc is not None:
+        #     msg += f', AUC={avg_auc:.4f}'
+        # logging.info(msg)
+        # print(msg)
 
 
 if __name__ == '__main__':
