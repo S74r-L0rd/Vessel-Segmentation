@@ -11,7 +11,7 @@ class TrainOptions(BaseOptions):
         parser = BaseOptions.initialize(self, parser)
         parser.add_argument('--load', type=str, default=False, help='whether restore or not')
         parser.add_argument('--batch_size', type=int, default=4, help='input batch size')
-        parser.add_argument('--lr', type=float, default=1e-5, help='initial learning rate for adam')
+        parser.add_argument('--lr', type=float, default=3e-4, help='initial learning rate for adam')
         parser.add_argument('--num_epochs', type=int, default=100, help='iterations for batch_size samples')
         parser.add_argument('--mode', type=str, default='train')
         parser.add_argument('--optimizer', type=str, default='Adam')

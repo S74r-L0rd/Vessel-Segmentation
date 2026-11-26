@@ -42,7 +42,7 @@ def _clean_head_name(modal: str) -> str:
 # Average weight for GT_LargeVessel: 50743.804 / 11291.77 ~= 4.5
 # Average weight for GT_Vein: 50743.804 / 5593.496 ~= 9.1
 
-# Example: assign higher weight to smaller structures
+# Higher weight to smaller structures
 HEAD_WEIGHT = {
     "largevessel": 4.5,
     "capillary": 1.0,
@@ -221,6 +221,7 @@ def train_net(net: nn.Module, device: torch.device, opt, head_names):
     best_model_save_path = os.path.join(opt.saveroot, 'best_model_perstructure')
     os.makedirs(best_model_save_path, exist_ok=True)
 
+    
     train_loader, valid_loader = create_dataloaders(opt, head_names)
     logging.info(f"Train set size: {len(train_loader.dataset)}, "
                  f"Val set size: {len(valid_loader.dataset)}")
@@ -237,6 +238,8 @@ def train_net(net: nn.Module, device: torch.device, opt, head_names):
         net.train()
         epoch_loss = 0.0
         epoch_miou = 0.0
+        epoch_miou_weighted = 0.0
+        epoch_miou_per_head = {head_name: 0.0 for head_name in head_names}
         num_batches = 0
 
         pbar = BackgroundGenerator(train_loader)
@@ -248,6 +251,7 @@ def train_net(net: nn.Module, device: torch.device, opt, head_names):
             loss = 0.0
             batch_miou = 0.0
             batch_miou_weighted = 0.0
+            batch_miou_per_head = {head_name: 0.0 for head_name in head_names}
             heads_count_with_gt = 0
             heads_sum_with_gt = 0.0
 
@@ -267,6 +271,7 @@ def train_net(net: nn.Module, device: torch.device, opt, head_names):
                     miou = utils.cal_miou(pred.cpu(), gt.cpu(), num_classes=2)
                     batch_miou += miou
                     batch_miou_weighted += miou * weight
+                    batch_miou_per_head[head_name] += miou
                     heads_count_with_gt += 1
 
             if heads_count_with_gt == 0:
@@ -287,13 +292,17 @@ def train_net(net: nn.Module, device: torch.device, opt, head_names):
             epoch_loss += loss.item()
             epoch_miou += batch_miou
             epoch_miou_weighted += batch_miou_weighted
+            for head_name in head_names:
+                epoch_miou_per_head[head_name] += batch_miou_per_head[head_name]
             num_batches += 1
 
         avg_loss = epoch_loss / max(1, num_batches)
         avg_miou = epoch_miou / max(1, num_batches)
         avg_miou_weighted = epoch_miou_weighted / max(1, num_batches)
-
-        logging.info(f'Epoch {epoch}: loss={avg_loss:.4f}, mean_mIoU_all_heads={avg_miou:.4f}, mean_mIoU_weighted={avg_miou_weighted:.4f}')
+        avg_miou_per_head = {}
+        for head_name in head_names:
+            avg_miou_per_head[head_name] = epoch_miou_per_head[head_name] / max(1, num_batches)
+        logging.info(f'[TRAIN] Epoch {epoch}: loss={avg_loss:.4f}, mean_mIoU_all_heads={avg_miou:.4f}, mean_mIoU_weighted={avg_miou_weighted:.4f}, mean_mIoU_per_head={avg_miou_per_head}')
 
         # validation: mean mIoU across heads
         val_miou = 0.0
@@ -330,7 +339,7 @@ def train_net(net: nn.Module, device: torch.device, opt, head_names):
 
         avg_val_miou = val_miou / max(1, val_batches)
         avg_val_miou_weighted = val_miou_weighted / max(1, val_batches)
-        logging.info(f'Epoch {epoch}: validation mean mIoU (all heads) = {avg_val_miou:.4f}, validation mean mIoU (weighted) = {avg_val_miou_weighted:.4f}')
+        logging.info(f'[VALID] Epoch {epoch}: mean_mIoU_all_heads={avg_val_miou:.4f}, mean_mIoU_weighted={avg_val_miou_weighted:.4f}')
 
         # track best model based on mean mIoU across heads
         if avg_val_miou_weighted > best_valid_miou_weighted:
@@ -380,11 +389,13 @@ if __name__ == '__main__':
 
     logging.info('Model summary:')
     try:
-        summary(net, (opt.in_channels, opt.data_size[0], opt.data_size[1]))
+        # Move model to device before generating summary
+        net.to(device=device)
+        summary(net, (opt.in_channels, opt.data_size[0], opt.data_size[1]), device=str(device))
     except Exception as e:
         logging.warning(f'Could not generate summary: {e}')
 
-    net = torch.nn.DataParallel(net).to(device=device)
+    net = torch.nn.DataParallel(net)  # Already on device, don't move again
 
     try:
         train_net(net=net, device=device, opt=opt, head_names=head_names)
