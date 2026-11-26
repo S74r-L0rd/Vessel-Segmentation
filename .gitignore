@@ -17,3 +17,9 @@ INTERRUPTED_MULTIHEAD.pth
 
 .vscode/
 .idea/
+
+testing_images/*
+
+.dockerignore
+Dockerfile
+vessel-segmentation.tar

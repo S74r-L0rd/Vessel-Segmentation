@@ -49,15 +49,16 @@ class BaseOptions():
     """
     def initialize(self, parser):
         '''Define the common options that are used in both training and test.'''
-        parser.add_argument('--dataroot', default="C:/Users/danuta.sampson.LEIDOMAIN/Documents/Segmentation/TrainData/OCTA_3mm/OCTA_DATA", help='path to data')
+        parser.add_argument('--dataroot', default='Vessel-Segmentation/testing_images', help='path to data')
         parser.add_argument('--gpu_ids', type=str, default='0', help='gpu ids')
-        parser.add_argument('--train_ids',type=list,default=[0,140],help='train id number')
-        parser.add_argument('--val_ids',type=list,default=[141,150],help='val id number')
-        parser.add_argument('--test_ids',type=list,default=[151,200],help='test id number')
+        # number of training, testing, and validating images
+        parser.add_argument('--train_ids',type=list,default=[0,35],help='train id number')
+        parser.add_argument('--val_ids',type=list,default=[35,42],help='val id number')
+        parser.add_argument('--test_ids',type=list,default=[42, 50],help='test id number')
         parser.add_argument(
             '--modality_filename', 
             type=list, 
-            default=['OCTA(OPL_BM)','OCTA(FULL)','OCTA(ILM_OPL)','GT_Vein','GT_Artery','GT_Capillary','GT_Vein','GT_LargeVessel','GT_FAZ'], 
+            default=['OCTA(FULL)','Label/GT_Vein','Label/GT_Artery','Label/GT_Capillary','Label/GT_Vein','Label/GT_LargeVessel','Label/GT_FAZ'], 
             help='OCTA modalities and label folders; last ones are labels')
         parser.add_argument('--data_size', type=list, default=[304,304], help='input data size [H, W] separated with comma')
         parser.add_argument('--in_channels', type=int, default=3, help='input channels')
